@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Spanloom · Agent observability</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent);min-width:0}
+button,select,input:not([type=range]),.link{font-size:13px;font-weight:550;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:var(--r);min-height:38px}
+select{max-width:100%}
+button,select,input[type=range],summary{cursor:pointer}
+button:hover,.link:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.on,.cta,.cta:hover{color:var(--on);background:var(--accent);border-color:var(--accent)}
+button.flat{border:0;background:none;padding:6px;color:var(--muted)}
+a{color:inherit;text-decoration:none}
+a:hover,button.flat:hover{color:var(--accent)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(29px,3vw,43px);line-height:1.1;letter-spacing:-.054em;font-weight:650}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.035em}
+h3{font-size:14px;font-weight:650}
+p{color:var(--muted);font-size:14px}small,.small{font-size:12px;color:var(--muted)}
+.mono,.eyebrow,output,td,dd{font:13px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:600;text-transform:uppercase}
+.row,nav,.bar,.heading,.brand,.actions,footer,.spread,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.bar,.heading,footer{justify-content:space-between}
+.wrap{margin:0 auto;width:min(94%,1350px)}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{min-height:70px;padding:12px 0}
+.brand{font-weight:730;font-size:22px;letter-spacing:-1px;gap:9px}
+.brand svg{width:32px;height:32px;color:var(--accent)}
+.brand small{letter-spacing:.1px;font-size:12px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;font-weight:500}
+nav{gap:22px;color:var(--muted);font-size:13px}
+.heading{padding:32px 0 24px;gap:18px}
+.heading p{margin-top:9px;max-width:720px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--card);min-width:0;overflow:hidden}
+.padded{padding:21px}
+.panelHead{padding:17px 21px;border-bottom:1px solid var(--line);min-height:62px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.stat{padding:20px 22px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(22px,2.25vw,34px);letter-spacing:-.05em;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.accent{color:var(--accent)}.muted{color:var(--muted)}.bad{color:var(--bad)}.good{color:var(--good)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.legend{font-size:12px;color:var(--muted);gap:14px}
+.dot{display:inline-block;width:9px;height:9px;background:currentColor;border-radius:3px;margin-right:6px}
+.chip{font:12px/1.4 ui-monospace,monospace;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.scroller{overflow:auto;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+td,th{padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:550;background:var(--soft);color:var(--muted);text-align:left}
+tbody tr:last-child td{border:0}tbody tr:hover{background:var(--soft)}
+label{font-size:13px;font-weight:550}
+.control{display:block}input[type=range]{width:100%;margin:10px 0 0;display:block}
+output{color:var(--accent);font-weight:bold}
+summary{font-size:13px;font-weight:600}
+details p{margin-top:10px;font-size:13px}
+footer{font-size:12px;color:var(--muted);padding:24px 0 30px}
+#notice:not(:empty){border:1px solid var(--bad);padding:12px;color:var(--bad);border-radius:var(--r);margin:12px 0;overflow-wrap:anywhere}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:26px;border-radius:var(--card);width:min(92vw,565px)}
+dialog::backdrop{background:rgba(5,13,25,.57)}
+dialog p{margin-top:14px;line-height:1.7}dialog a{text-decoration:underline}
+button svg{vertical-align:-3px;margin-right:5px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ .wrap{width:92%}.brand small,nav .wide{display:none}
+ .heading{padding:23px 0 17px}.bar{min-height:60px}nav{gap:12px}
+ .strip{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .padded,.panelHead{padding:15px}.actions{gap:7px}
+ button,select,.link{padding:8px 10px}
+}
+:root{--bg:#f2f5fa;--panel:#fff;--soft:#f6f8fb;--fg:#172039;--muted:#5f6c83;--line:#dce2ed;--accent:#5544d6;--on:#fff;--bad:#ca4056;--good:#137668;--r:8px;--card:14px}
+.traces{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:18px;align-items:start}
+.panel{box-shadow:0 3px 5px #40568804}
+#water{min-width:640px;overflow:auto;max-height:560px;padding-bottom:10px}
+.span{display:grid;align-items:center;grid-template-columns:clamp(184px,18vw,262px) 1fr 78px;text-align:left;padding:0 17px;width:100%;border-radius:0;min-height:42px;border:0;border-top:1px solid #edf0f5;gap:13px}
+.span.sel,.span:hover{background:#f1efff}
+.span.sel{box-shadow:inset 3px 0 var(--accent)}
+.span:first-child{border:0;position:sticky;top:0;z-index:2;background:var(--panel);font-size:11px;color:var(--muted);min-height:30px}
+.span:last-child{border-bottom:1px solid var(--line)}
+.span>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.span>span:last-child{text-align:right}
+.rail{height:100%;position:relative;background:repeating-linear-gradient(90deg,#e4e8f0 0 1px,transparent 1px 25%)}
+.rail i{position:absolute;top:calc(50% - 7px);height:14px;min-width:3px;border-radius:4px}
+#inspect h2{overflow-wrap:anywhere;font-size:19px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair input{display:block;width:100%;margin-top:6px}
+#inspect dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;font-size:13px;color:var(--muted)}
+#inspect dd{color:var(--fg);text-align:right;overflow-wrap:anywhere}
+#share{display:flex;height:9px;background:#ddd9ff;border-radius:5px;overflow:hidden}
+#share i{background:var(--accent)}
+#grid{max-height:410px}
+#grid button{border:none;padding:0;min-height:25px;background:none;color:var(--accent);font-family:system-ui;max-width:290px;overflow:hidden;text-overflow:ellipsis}
+#grid tr.sel{background:#f2f0ff}
+#foot{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1000px){.traces{grid-template-columns:100%}.traces aside{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.traces aside{grid-template-columns:100%}#traces{width:100%}}
+
+</style>
+</head><body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 6h21M9 16h20M4 26h18" stroke-linecap="round"/><circle cx="8" cy="6" r="4" fill="currentColor"/><circle cx="23" cy="16" r="4" fill="currentColor"/><circle cx="12" cy="26" r="4" fill="currentColor"/></svg>Spanloom <small>Agent observability</small></div>
+<nav><a class="wide" href="https://samyak39.github.io/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/spanloom">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Inspect an agent run</h1><p>Trace parallel calls, isolate slow steps and check a run against your budget.</p></div>
+<div class="actions"><button id="reset">Reset</button><button id="upload"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4"/></svg>Import JSON</button><input hidden type="file" accept=".json,application/json" id="inputFile"><button class="cta" id="save">Export report ↓</button></div></div>
+<div id="notice" role="alert"></div>
+<div class="panel strip" id="stats"></div>
+<div class="traces">
+ <div class="panel">
+ <section class="spread panelHead"><div class="row"><h2>Span waterfall</h2><span class="chip" id="source"></span></div>
+ <select aria-label="Trace" id="traces"></select></section>
+ <div class="spread padded"><div class="legend"><span><i class="dot" style="color:var(--accent)"></i>Model</span><span><i class="dot" style="color:#289587"></i>Tool</span><span><i class="dot" style="color:#cf8325"></i>Retriever</span><span><i class="dot bad"></i>Error</span></div>
+ <label><input type="checkbox" id="errors"> Errors only</label></div>
+ <div class="scroller"><div id="water"></div></div>
+ <p class="padded" id="foot"></p>
+ </div>
+ <aside class="stack">
+  <div class="panel" id="inspect"></div>
+  <div class="panel padded stack">
+    <h2>Budget rules</h2>
+    <div class="pair"><label>Latency · ms<input type="number" min="0" id="ms" value="2500"></label>
+    <label>Spend · USD<input type="number" min="0" step="0.005" id="usd" value="0.025"></label></div>
+    <hr><h3>USD per million tokens</h3>
+    <div class="pair"><label>Input<input type="number" id="inrate" min="0" value="3"></label>
+    <label>Output<input type="number" id="outrate" min="0" value="12"></label></div>
+    <small>Illustrative flat rates across models. Any span error trips the error rule.</small>
+  </div>
+ </aside>
+</div>
+<section class="panel" style="margin-top:18px">
+ <div class="spread panelHead"><h2>Trace comparison</h2>
+ <div class="row"><input type="search" id="find" placeholder="Search trace names" aria-label="Search trace names"><label><input type="checkbox" id="failed"> Breaches only</label></div></div>
+ <div class="scroller" id="grid"></div>
+</section>
+
+</main>
+<footer class="wrap"><span>Spanloom · Built by <a href="https://samyak39.github.io/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
+<dialog id="help"><div class="spread"><h2>About Spanloom</h2><button id="dismiss">Close</button></div><p>Pick a trace from the menu or the comparison table. Select a span to inspect its token use, cost and own time. The waterfall is scrollable on small screens.</p>
+<p>Own time subtracts the union of direct child intervals, clipped to the parent. The largest value is a useful starting point for debugging. Parallel branches may overlap, so their durations should not be added together to estimate wall time.</p>
+<p>Import an OTLP/JSON resourceSpans export up to 5 MiB with hex IDs, nanosecond timestamps and optional GenAI token attributes. Attach usage to one span per call to avoid double counting. Estimates use the prices you enter. Exported reports include names and IDs. Review them before sharing.</p><p><button id="example">Download sample JSON ↓</button></p></dialog>
+<script type="module" src="app.mjs"></script></body></html>
